@@ -110,10 +110,10 @@
   {
     "_id": "id_eglis1ukz",
     "createdAt": "2026-09-24T09:51:23.829Z",
-    "updatedAt": "2026-09-24T09:51:23.829Z",
+    "updatedAt": "2026-12-27T16:52:40.468Z",
     "name": "CareerPath Admin",
     "email": "admin@careerpath.ai",
-    "password": "$2a$10$YFM4TGugiHQBq5/AJLS9fuIDMHyqPLE2rDNcYURvyUCjTvLSXy9gO",
+    "password": "$2a$10$V9NVo/m4MEc.dbDXm8ZGRu3w6noACcKClLhAnEfDEgsLyOd22ivlK",
     "role": "admin",
     "education": {
       "degree": "M.Tech",

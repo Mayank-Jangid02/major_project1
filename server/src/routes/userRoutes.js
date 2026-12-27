@@ -37,7 +37,7 @@ router.post('/onboarding', protect, (req, res) => {
 // @desc    Update editable student profile
 router.put('/profile', protect, (req, res) => {
   try {
-    const { name, education, skills, interests, careerGoals, projects, certifications, resumeLink, profilePhoto } = req.body;
+    const { name, education, skills, interests, careerGoals, projects, certifications, resumeLink, profilePhoto, progress } = req.body;
     const userStore = new FileDB('users');
 
     const updateObj = {};
@@ -50,6 +50,7 @@ router.put('/profile', protect, (req, res) => {
     if (certifications) updateObj.certifications = certifications;
     if (resumeLink !== undefined) updateObj.resumeLink = resumeLink;
     if (profilePhoto !== undefined) updateObj.profilePhoto = profilePhoto;
+    if (progress) updateObj.progress = { ...(req.user.progress || {}), ...progress };
 
     const updatedUser = userStore.findByIdAndUpdate(req.user._id, updateObj);
     const userWithoutPass = { ...updatedUser };

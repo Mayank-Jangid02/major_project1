@@ -83,12 +83,12 @@ export class FileDB {
 
   deleteMany(query = {}) {
     const items = this.read();
-    const filtered = items.filter(item => {
-      for (let key in query) {
-        if (item[key] === query[key]) return false;
-      }
-      return true;
-    });
+    const keys = Object.keys(query);
+    if (keys.length === 0) {
+      this.write([]);
+      return { deletedCount: items.length };
+    }
+    const filtered = items.filter(item => !keys.every(key => item[key] === query[key]));
     this.write(filtered);
     return { deletedCount: items.length - filtered.length };
   }

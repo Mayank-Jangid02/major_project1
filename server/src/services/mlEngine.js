@@ -35,12 +35,20 @@ export const calculateCareerMatch = (user, career) => {
     userSkillMap.set(s.name.toLowerCase(), val);
   });
 
-  career.requiredSkills.forEach(req => {
+  (career.requiredSkills || []).forEach(req => {
     const reqScore = req.requiredLevel || 80;
-    const reqName = req.name.toLowerCase();
+    const reqName = (req.name || '').toLowerCase();
     maxSkillWeight += reqScore;
 
-    const userVal = userSkillMap.get(reqName) || 0;
+    let userVal = userSkillMap.get(reqName) || 0;
+    if (!userVal) {
+      for (const [k, v] of userSkillMap.entries()) {
+        if (k.includes(reqName) || reqName.includes(k)) {
+          userVal = v;
+          break;
+        }
+      }
+    }
     skillMatchSum += Math.min(userVal, reqScore);
   });
 
@@ -48,31 +56,41 @@ export const calculateCareerMatch = (user, career) => {
 
   // 2. Interest Alignment Component (25% weight)
   let interestMatch = 50;
+  const careerTitleLower = (career.title || '').toLowerCase();
+  const careerCatLower = (career.category || '').toLowerCase();
+  const careerIndustries = career.industries || [];
+
   if (userInterests.length > 0) {
-    const matched = userInterests.filter(i => 
-      career.title.toLowerCase().includes(i.toLowerCase()) ||
-      career.category.toLowerCase().includes(i.toLowerCase()) ||
-      career.industries.some(ind => ind.toLowerCase().includes(i.toLowerCase()))
-    );
-    interestMatch = Math.min(100, (matched.length / Math.min(userInterests.length, 3)) * 100);
-    if (interestMatch < 40) interestMatch = 45; // baseline interest relevance
+    const matched = userInterests.filter(i => {
+      const il = i.toLowerCase();
+      return careerTitleLower.includes(il) ||
+        careerCatLower.includes(il) ||
+        careerIndustries.some(ind => ind.toLowerCase().includes(il));
+    });
+    if (matched.length >= 2) {
+      interestMatch = 95;
+    } else if (matched.length === 1) {
+      interestMatch = 85;
+    } else {
+      interestMatch = 45;
+    }
   }
 
   // 3. Academic & Assessment Fit (20% weight)
   let academicFit = 60;
   const combinedEdu = `${userDegree} ${userBranch}`.toLowerCase();
   if (combinedEdu.includes('computer') || combinedEdu.includes('it') || combinedEdu.includes('software')) {
-    if (career.category.includes('Development') || career.category.includes('Tech')) academicFit += 25;
+    if ((career.category || '').includes('Development') || (career.category || '').includes('Tech')) academicFit += 25;
   }
   if (combinedEdu.includes('data') || combinedEdu.includes('math') || combinedEdu.includes('stats')) {
-    if (career.title.includes('Data') || career.title.includes('ML')) academicFit += 30;
+    if ((career.title || '').includes('Data') || (career.title || '').includes('ML')) academicFit += 30;
   }
   academicFit = Math.min(100, (academicFit + assessmentScore) / 2);
 
   // 4. Goal Preference Fit (10% weight)
   let goalFit = 75;
   if (user.careerGoals?.preferredCareer && 
-      career.title.toLowerCase().includes(user.careerGoals.preferredCareer.toLowerCase())) {
+      careerTitleLower.includes(user.careerGoals.preferredCareer.toLowerCase())) {
     goalFit = 95;
   }
 
@@ -88,16 +106,17 @@ export const calculateCareerMatch = (user, career) => {
 
   // Dynamic "Why this career matches" generation
   const whyMatches = [];
+  const topSkillsText = (career.requiredSkills || []).slice(0, 2).map(s => s.name).join(', ') || 'core domain skills';
   if (skillScore >= 60) {
-    whyMatches.push(`Strong overlap with core required skills like ${career.requiredSkills.slice(0, 2).map(s => s.name).join(', ')}.`);
+    whyMatches.push(`Strong overlap with core required skills like ${topSkillsText}.`);
   } else {
     whyMatches.push(`Foundational technical alignment with potential for rapid growth.`);
   }
 
-  if (userInterests.some(i => career.title.toLowerCase().includes(i.toLowerCase()))) {
+  if (userInterests.some(i => careerTitleLower.includes(i.toLowerCase()))) {
     whyMatches.push(`Directly fits your expressed interest in ${career.title}.`);
   } else {
-    whyMatches.push(`High market growth trajectory (+20% YoY) matching your industry vision.`);
+    whyMatches.push(`High market growth trajectory (${career.growthRate || '+20% YoY'}) matching your industry vision.`);
   }
 
   if (assessmentScore >= 70) {
@@ -124,14 +143,34 @@ export const calculateSkillGapMatrix = (user, career) => {
     userSkillMap.set(s.name.toLowerCase(), calculateSkillScore(s.level || s.score));
   });
 
-  const gapAnalysis = career.requiredSkills.map(req => {
+  const gapAnalysis = (career.requiredSkills || []).map(req => {
     const reqScore = req.requiredLevel || 80;
-    const currentScore = userSkillMap.get(req.name.toLowerCase()) || 20;
+    const reqNameLower = (req.name || '').toLowerCase();
+    let currentScore = userSkillMap.get(reqNameLower);
+    if (currentScore === undefined) {
+      for (const [k, v] of userSkillMap.entries()) {
+        if (k.includes(reqNameLower) || reqNameLower.includes(k)) {
+          currentScore = v;
+          break;
+        }
+      }
+    }
+    if (currentScore === undefined) currentScore = 20;
+
     const gap = Math.max(0, reqScore - currentScore);
 
     let priority = 'Low';
-    if (gap >= 30) priority = 'High';
-    else if (gap >= 15) priority = 'Medium';
+    if (gap >= 25) priority = 'High';
+    else if (gap >= 10) priority = 'Medium';
+
+    const actionSteps = gap > 0 ? [
+      `Bridge the ${gap}% gap in ${req.name} through structured hands-on modules`,
+      `Build 1–2 portfolio mini-projects applying ${req.name} in production scenarios`,
+      `Complete 20+ interview and practical challenges focused on ${req.name}`
+    ] : [
+      `Maintain mastery in ${req.name} and mentor peers or tackle advanced architectures`,
+      `Apply ${req.name} in your capstone project for ${career.title || 'your target role'}`
+    ];
 
     return {
       skill: req.name,
@@ -139,7 +178,8 @@ export const calculateSkillGapMatrix = (user, career) => {
       required: reqScore,
       gap: gap,
       priority: priority,
-      recommendation: `Target +${gap}% mastery: Complete ${req.name} fundamentals, practice projects, and assessment modules.`
+      recommendation: `Target +${gap}% mastery: Complete ${req.name} fundamentals, practice projects, and assessment modules.`,
+      actionSteps
     };
   });
 

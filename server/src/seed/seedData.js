@@ -533,14 +533,17 @@ export const runSeed = async () => {
   }
 
   const existingAdmin = userStore.findOne({ email: 'admin@careerpath.ai' });
+  const hashedAdminPassword = await bcrypt.hash('admin123', 10);
   if (!existingAdmin) {
     userStore.create({
       name: 'CareerPath Admin',
       email: 'admin@careerpath.ai',
-      password: hashedPassword,
+      password: hashedAdminPassword,
       role: 'admin',
       education: { degree: 'M.Tech', branch: 'Computer Science', year: 'Graduated' }
     });
+  } else {
+    userStore.findByIdAndUpdate(existingAdmin._id, { password: hashedAdminPassword });
   }
 
   console.log('✅ Database seeded with rich career, course, assessment, job market, and demo user data!');

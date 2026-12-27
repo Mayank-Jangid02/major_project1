@@ -1,31 +1,90 @@
-import React, { useState } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
-import { motion } from 'framer-motion';
-import { 
-  Sparkles, 
-  ArrowRight, 
-  Compass, 
-  Target, 
-  BookOpen, 
-  BarChart3, 
-  Award, 
-  Bot, 
-  TrendingUp, 
-  CheckCircle2, 
-  HelpCircle, 
-  ChevronDown, 
+import {
+  Sparkles,
+  ArrowRight,
+  Compass,
+  Target,
+  BarChart3,
+  Award,
+  Bot,
+  TrendingUp,
+  ChevronDown,
   ChevronUp,
   Star,
-  Users,
-  ShieldCheck,
-  Zap,
   GraduationCap
 } from 'lucide-react';
 import Navbar from '../components/Navbar';
 import Footer from '../components/Footer';
+import { gsap } from '../utils/gsapAnimations';
 
 export default function LandingPage() {
-  const [activeFaq, setActiveFaq] = useState(null);
+  const [activeFaq, setActiveFaq] = useState(0);
+  const rootRef = useRef(null);
+
+  useEffect(() => {
+    const ctx = gsap.context(() => {
+      // Hero entrance timeline
+      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+      tl.from('.hero-badge', { y: 20, opacity: 0, duration: 0.55, clearProps: 'transform,opacity' })
+        .from('.hero-title', { y: 28, opacity: 0, duration: 0.65, clearProps: 'transform,opacity' }, '-=0.3')
+        .from('.hero-sub', { y: 20, opacity: 0, duration: 0.55, clearProps: 'transform,opacity' }, '-=0.35')
+        .from('.hero-cta', { y: 18, opacity: 0, duration: 0.5, stagger: 0.1, clearProps: 'transform,opacity' }, '-=0.3')
+        .from('.hero-stats > div', { y: 16, opacity: 0, duration: 0.45, stagger: 0.08, clearProps: 'transform,opacity' }, '-=0.25')
+        .from('.hero-preview', { y: 40, opacity: 0, scale: 0.97, duration: 0.75, clearProps: 'transform,opacity' }, '-=0.35');
+
+      // Ambient floating glow orbs
+      gsap.to('.orb-float-1', {
+        y: -24,
+        x: 14,
+        duration: 5,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut'
+      });
+      gsap.to('.orb-float-2', {
+        y: 20,
+        x: -18,
+        duration: 6.5,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut'
+      });
+
+      // Preview bars animation
+      gsap.from('.preview-bar', {
+        scaleX: 0,
+        transformOrigin: 'left center',
+        duration: 1,
+        stagger: 0.15,
+        delay: 0.65,
+        ease: 'power2.out',
+        clearProps: 'transform'
+      });
+
+      // Scroll-triggered sections
+      gsap.utils.toArray('.gsap-section').forEach((section) => {
+        const cards = section.querySelectorAll('.gsap-stagger-item');
+        if (cards.length) {
+          gsap.from(cards, {
+            y: 30,
+            opacity: 0,
+            duration: 0.6,
+            stagger: 0.1,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+              trigger: section,
+              start: 'top 82%',
+              once: true
+            }
+          });
+        }
+      });
+    }, rootRef);
+
+    return () => ctx.revert();
+  }, []);
 
   const testimonials = [
     {
@@ -54,7 +113,7 @@ export default function LandingPage() {
   const faqs = [
     {
       question: "How does CareerPath AI calculate career match scores?",
-      answer: "CareerPath AI uses a multi-vector Machine Learning model that cross-analyzes your academic background, self-assessed skill levels, assessment diagnostic scores, and personal career preferences against real-time industry role vectors."
+      answer: "CareerPath AI uses a multi-vector scoring engine that cross-analyzes your academic background, verified skill levels, diagnostic assessment scores, and career goals against industry role vectors."
     },
     {
       question: "What is the Placement Readiness Score?",
@@ -62,7 +121,7 @@ export default function LandingPage() {
     },
     {
       question: "Can I use CareerPath AI if I am changing my stream or branch?",
-      answer: "Yes! The platform is designed for career switchers and students exploring non-traditional domains. The algorithm highlights foundational bridge courses to close skill gaps effectively."
+      answer: "Yes! The platform is designed for career switchers and students exploring non-traditional domains. It highlights foundational bridge courses and visual roadmaps to close skill gaps systematically."
     },
     {
       question: "Are the course recommendations free or paid?",
@@ -71,146 +130,156 @@ export default function LandingPage() {
   ];
 
   return (
-    <div className="min-h-screen bg-[#0B0F17] text-slate-100 font-sans selection:bg-indigo-500 selection:text-white">
+    <div ref={rootRef} className="min-h-screen bg-[#060913] bg-grid-subtle text-slate-100 font-sans selection:bg-indigo-500 selection:text-white">
       <Navbar />
 
       {/* Hero Section */}
       <section className="relative pt-32 pb-24 px-4 lg:px-8 overflow-hidden">
-        {/* Glowing Radial Background Gradients */}
-        <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-indigo-600/20 rounded-full blur-[140px] pointer-events-none" />
-        <div className="absolute top-1/3 right-10 w-[400px] h-[400px] bg-purple-600/15 rounded-full blur-[120px] pointer-events-none" />
+        {/* Glowing Radial Background Orbs */}
+        <div className="orb-float-1 absolute top-24 left-1/2 -translate-x-1/2 w-[640px] h-[640px] bg-indigo-600/20 rounded-full blur-[150px] pointer-events-none" />
+        <div className="orb-float-2 absolute top-40 right-8 w-[420px] h-[420px] bg-purple-600/15 rounded-full blur-[130px] pointer-events-none" />
 
         <div className="max-w-7xl mx-auto text-center relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
-            <span className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-semibold uppercase tracking-wider mb-6">
-              <Sparkles className="w-3.5 h-3.5" />
-              Powered by Data Analytics & Machine Learning
-            </span>
+          <span className="hero-badge inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/30 text-indigo-300 text-xs font-semibold uppercase tracking-wider mb-6">
+            <Sparkles className="w-3.5 h-3.5 text-cyan-400" />
+            Powered by Data Analytics & Machine Learning
+          </span>
 
-            <h1 className="font-heading font-extrabold text-4xl sm:text-6xl lg:text-7xl tracking-tight text-white max-w-5xl mx-auto leading-[1.15]">
-              Build Your Career With <span className="text-gradient">Data-Driven Guidance</span>
-            </h1>
+          <h1 className="hero-title font-heading font-extrabold text-4xl sm:text-6xl lg:text-7xl tracking-tight text-white max-w-5xl mx-auto leading-[1.12]">
+            Build Your Career With{' '}
+            <span className="text-gradient">Data-Driven Guidance</span>
+          </h1>
 
-            <p className="mt-6 text-base sm:text-xl text-slate-400 max-w-3xl mx-auto font-normal leading-relaxed">
-              Discover the right career path, identify your skill gaps, learn what matters, and measure your placement readiness — all in one place.
-            </p>
+          <p className="hero-sub mt-6 text-base sm:text-xl text-slate-400 max-w-3xl mx-auto font-normal leading-relaxed">
+            Discover the right career path, pinpoint exact skill gaps, follow step-by-step roadmaps, and benchmark your placement readiness — all in one intelligent workspace.
+          </p>
 
-            <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
-              <Link
-                to="/auth?mode=signup"
-                className="w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-primary hover:bg-gradient-hover text-white font-bold text-base flex items-center justify-center gap-3 shadow-xl shadow-indigo-500/30 transition-all hover:scale-[1.03]"
-              >
-                Get Started
-                <ArrowRight className="w-5 h-5" />
-              </Link>
-              <Link
-                to="/app/careers"
-                className="w-full sm:w-auto px-8 py-4 rounded-xl border border-white/15 hover:border-indigo-500/50 bg-white/5 hover:bg-white/10 text-white font-semibold text-base flex items-center justify-center gap-2 transition-all"
-              >
-                <Compass className="w-5 h-5 text-indigo-400" />
-                Explore Career Paths
-              </Link>
-            </div>
-          </motion.div>
+          <div className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-4">
+            <Link
+              to="/app/dashboard"
+              className="hero-cta w-full sm:w-auto px-8 py-4 rounded-xl bg-gradient-primary hover:bg-gradient-hover text-white font-bold text-sm sm:text-base flex items-center justify-center gap-3 shadow-xl shadow-indigo-500/30 transition-transform hover:scale-[1.03]"
+            >
+              Launch Workspace
+              <ArrowRight className="w-5 h-5" />
+            </Link>
+            <Link
+              to="/app/careers"
+              className="hero-cta w-full sm:w-auto px-8 py-4 rounded-xl border border-white/15 hover:border-indigo-400/50 bg-white/[0.04] hover:bg-white/[0.08] text-white font-semibold text-sm sm:text-base flex items-center justify-center gap-2 transition-all"
+            >
+              <Compass className="w-5 h-5 text-indigo-400" />
+              Explore Career Paths
+            </Link>
+          </div>
+
+          {/* Quick Credibility Stats */}
+          <div className="hero-stats mt-12 grid grid-cols-2 sm:grid-cols-4 gap-4 max-w-3xl mx-auto">
+            {[
+              { value: '7+', label: 'Curated Tech Careers' },
+              { value: '50K+', label: 'Market Roles Tracked' },
+              { value: '6-Factor', label: 'Placement Index' },
+              { value: '24/7', label: 'Profile-Synced AI' },
+            ].map((stat, i) => (
+              <div key={i} className="glass-card rounded-2xl px-4 py-3.5 text-center">
+                <div className="font-heading font-extrabold text-xl sm:text-2xl text-gradient font-mono-num">{stat.value}</div>
+                <div className="text-[11px] text-slate-400 font-medium mt-0.5">{stat.label}</div>
+              </div>
+            ))}
+          </div>
 
           {/* Student Career Dashboard Preview Showcase */}
-          <motion.div
-            initial={{ opacity: 0, y: 40 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.2 }}
-            className="mt-16 max-w-5xl mx-auto glass-panel border border-white/15 rounded-3xl p-3 md:p-6 shadow-2xl relative overflow-hidden"
-          >
+          <div className="hero-preview mt-14 max-w-5xl mx-auto glass-panel rounded-3xl p-4 md:p-6 glow-ring relative overflow-hidden">
             {/* Top Bar Decoration */}
-            <div className="flex items-center justify-between px-4 pb-4 border-b border-white/10 text-xs text-slate-400">
+            <div className="flex items-center justify-between px-3 pb-4 border-b border-white/10 text-xs text-slate-400">
               <div className="flex items-center gap-2">
-                <span className="w-3 h-3 rounded-full bg-red-500/80 inline-block" />
-                <span className="w-3 h-3 rounded-full bg-yellow-500/80 inline-block" />
-                <span className="w-3 h-3 rounded-full bg-green-500/80 inline-block" />
-                <span className="ml-2 font-mono text-[11px] text-slate-400">careerpath.ai/dashboard</span>
+                <span className="w-3 h-3 rounded-full bg-rose-500/80 inline-block" />
+                <span className="w-3 h-3 rounded-full bg-amber-400/80 inline-block" />
+                <span className="w-3 h-3 rounded-full bg-emerald-500/80 inline-block" />
+                <span className="ml-2 font-mono text-[11px] text-slate-400">careerpath.ai/app/dashboard</span>
               </div>
-              <span className="bg-indigo-500/20 text-indigo-300 text-[10px] font-semibold px-2.5 py-0.5 rounded-full border border-indigo-500/30">
-                Live AI Advisor Active
+              <span className="bg-emerald-500/15 text-emerald-300 text-[10px] font-bold px-3 py-1 rounded-full border border-emerald-500/30 flex items-center gap-1.5">
+                <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                Live ML Advisor Active
               </span>
             </div>
 
             {/* Dashboard Mock Grid */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-4">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-5">
               {/* Card 1: Top Recommendation */}
-              <div className="glass-card rounded-2xl p-5 text-left border border-white/10">
+              <div className="glass-card rounded-2xl p-5 text-left">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-bold uppercase text-indigo-400">Top Match</span>
-                  <span className="text-xs font-extrabold px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-indigo-400">Top Match</span>
+                  <span className="text-xs font-extrabold px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 font-mono-num">
                     91% Match
                   </span>
                 </div>
                 <h3 className="font-heading font-bold text-lg text-white">Full Stack Software Developer</h3>
-                <p className="text-xs text-slate-400 mt-1">High demand across 45,000+ open enterprise roles.</p>
+                <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">High demand across 45,000+ open enterprise & product roles.</p>
                 <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs">
-                  <span className="text-slate-400">Avg Salary:</span>
-                  <span className="font-bold text-slate-200">₹14.0 LPA</span>
+                  <span className="text-slate-400">Avg Package</span>
+                  <span className="font-bold text-slate-100 font-mono-num">₹14.0 LPA</span>
                 </div>
               </div>
 
               {/* Card 2: Skill Gap Radar */}
-              <div className="glass-card rounded-2xl p-5 text-left border border-white/10">
+              <div className="glass-card rounded-2xl p-5 text-left">
                 <div className="flex items-center justify-between mb-3">
-                  <span className="text-xs font-bold uppercase text-purple-400">Skill Gap Matrix</span>
-                  <span className="text-xs font-bold text-slate-400">3 Priority Gaps</span>
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-purple-400">Skill Gap Matrix</span>
+                  <span className="text-[11px] font-semibold text-amber-400">Priority Gaps</span>
                 </div>
-                <div className="space-y-2.5 text-xs">
+                <div className="space-y-3 text-xs">
                   <div>
-                    <div className="flex justify-between mb-1">
-                      <span className="text-slate-300">React.js</span>
-                      <span className="text-indigo-400 font-semibold">Current 70% / Req 90%</span>
+                    <div className="flex justify-between mb-1.5">
+                      <span className="text-slate-200 font-medium">React.js</span>
+                      <span className="text-indigo-400 font-semibold font-mono-num">70% / 90%</span>
                     </div>
-                    <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                      <div className="h-full bg-gradient-primary w-[70%]" />
+                    <div className="w-full h-2 bg-slate-800/90 rounded-full overflow-hidden">
+                      <div className="preview-bar h-full bg-gradient-primary w-[70%] rounded-full" />
                     </div>
                   </div>
                   <div>
-                    <div className="flex justify-between mb-1">
-                      <span className="text-slate-300">SQL Queries</span>
-                      <span className="text-amber-400 font-semibold">Current 45% / Req 80%</span>
+                    <div className="flex justify-between mb-1.5">
+                      <span className="text-slate-200 font-medium">SQL Queries</span>
+                      <span className="text-amber-400 font-semibold font-mono-num">45% / 80%</span>
                     </div>
-                    <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                      <div className="h-full bg-amber-500 w-[45%]" />
+                    <div className="w-full h-2 bg-slate-800/90 rounded-full overflow-hidden">
+                      <div className="preview-bar h-full bg-amber-500 w-[45%] rounded-full" />
                     </div>
                   </div>
                 </div>
               </div>
 
               {/* Card 3: Placement Readiness */}
-              <div className="glass-card rounded-2xl p-5 text-left border border-white/10 flex flex-col justify-between">
+              <div className="glass-card rounded-2xl p-5 text-left flex flex-col justify-between">
                 <div>
                   <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-bold uppercase text-emerald-400">Placement Readiness</span>
-                    <span className="text-xs font-bold text-emerald-400">Strong</span>
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-400">Placement Readiness</span>
+                    <span className="text-[11px] font-bold text-emerald-400 px-2 py-0.5 rounded-full bg-emerald-500/10">Strong</span>
                   </div>
-                  <div className="font-heading font-extrabold text-3xl text-white">78%</div>
-                  <p className="text-xs text-slate-400 mt-1">Ready for Tier-1 & Product Company Drives</p>
+                  <div className="font-heading font-extrabold text-4xl text-gradient-emerald font-mono-num">78%</div>
+                  <p className="text-xs text-slate-400 mt-1.5">Ready for Tier-1 & Product Company Drives</p>
                 </div>
-                <div className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-indigo-300 font-semibold">
-                  <span>View Placement Action Plan</span>
+                <Link
+                  to="/app/readiness"
+                  className="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-xs text-indigo-300 hover:text-indigo-200 font-semibold"
+                >
+                  <span>View Action Plan</span>
                   <ArrowRight className="w-3.5 h-3.5" />
-                </div>
+                </Link>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </section>
 
       {/* How It Works Section */}
-      <section id="how-it-works" className="py-20 px-4 lg:px-8 border-t border-white/5 bg-slate-950/40">
+      <section id="how-it-works" className="gsap-section py-20 px-4 lg:px-8 border-t border-white/5 bg-slate-950/50">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center max-w-3xl mx-auto mb-16">
+          <div className="text-center max-w-3xl mx-auto mb-14">
+            <span className="text-[11px] font-bold uppercase tracking-widest text-indigo-400 block mb-2">Workflow</span>
             <h2 className="font-heading font-extrabold text-3xl sm:text-4xl text-white">
               How CareerPath <span className="text-gradient">AI Works</span>
             </h2>
-            <p className="mt-4 text-slate-400 text-sm sm:text-base">
+            <p className="mt-3 text-slate-400 text-sm sm:text-base">
               A 4-step intelligent pipeline transforming student profiles into high-paying career outcomes.
             </p>
           </div>
@@ -232,7 +301,7 @@ export default function LandingPage() {
               {
                 step: "03",
                 title: "ML Match & Gap Matrix",
-                desc: "Our ML engine compares your profile against 50,000+ industry job requirement vectors.",
+                desc: "Our ML engine compares your profile against industry job requirement vectors.",
                 icon: BarChart3
               },
               {
@@ -244,12 +313,14 @@ export default function LandingPage() {
             ].map((item, idx) => {
               const Icon = item.icon;
               return (
-                <div key={idx} className="glass-card rounded-2xl p-6 border border-white/10 relative group">
-                  <span className="text-3xl font-extrabold text-indigo-500/30 group-hover:text-indigo-400 transition-colors">
-                    {item.step}
-                  </span>
-                  <div className="w-10 h-10 rounded-xl bg-indigo-500/10 border border-indigo-500/30 text-indigo-400 flex items-center justify-center my-4">
-                    <Icon className="w-5 h-5" />
+                <div key={idx} className="gsap-stagger-item glass-card rounded-2xl p-6 relative group">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="w-11 h-11 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-400 flex items-center justify-center group-hover:scale-110 transition-transform">
+                      <Icon className="w-5 h-5" />
+                    </div>
+                    <span className="text-3xl font-heading font-extrabold text-indigo-500/25 group-hover:text-indigo-400/60 transition-colors font-mono-num">
+                      {item.step}
+                    </span>
                   </div>
                   <h3 className="font-heading font-bold text-lg text-white mb-2">{item.title}</h3>
                   <p className="text-xs text-slate-400 leading-relaxed">{item.desc}</p>
@@ -261,17 +332,18 @@ export default function LandingPage() {
       </section>
 
       {/* Comprehensive Platform Features Overview */}
-      <section className="py-20 px-4 lg:px-8 max-w-7xl mx-auto">
-        <div className="text-center max-w-3xl mx-auto mb-16">
+      <section className="gsap-section py-20 px-4 lg:px-8 max-w-7xl mx-auto">
+        <div className="text-center max-w-3xl mx-auto mb-14">
+          <span className="text-[11px] font-bold uppercase tracking-widest text-purple-400 block mb-2">Capabilities</span>
           <h2 className="font-heading font-extrabold text-3xl sm:text-4xl text-white">
             Everything You Need For <span className="text-gradient">Career Excellence</span>
           </h2>
-          <p className="mt-4 text-slate-400 text-sm sm:text-base">
+          <p className="mt-3 text-slate-400 text-sm sm:text-base">
             All tools integrated into one seamless personalized advisor environment.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {[
             {
               title: "Career Recommendation System",
@@ -281,13 +353,13 @@ export default function LandingPage() {
             },
             {
               title: "Interactive Skill Gap Matrix",
-              desc: "Compare your current skills against industry standard vectors with radar charts and high-priority action items.",
+              desc: "Compare your current skills against industry standard vectors with bar charts and high-priority action items.",
               icon: Target,
               path: "/app/skill-gap"
             },
             {
               title: "Job Market Analytics",
-              desc: "Real-time trends, salary brackets, location demand maps, and top fast-growing technical skills.",
+              desc: "Trends, salary brackets, location demand tables, and top fast-growing technical skills.",
               icon: BarChart3,
               path: "/app/job-market"
             },
@@ -305,27 +377,27 @@ export default function LandingPage() {
             },
             {
               title: "CareerPath AI Assistant",
-              desc: "24/7 AI Chatbot that answers questions tailored specifically to your profile and target goals.",
+              desc: "24/7 AI Advisor that answers questions tailored specifically to your profile and target goals.",
               icon: Bot,
               path: "/app/ai-assistant"
             }
           ].map((feature, idx) => {
             const Icon = feature.icon;
             return (
-              <div key={idx} className="glass-card rounded-2xl p-7 border border-white/10 flex flex-col justify-between group">
+              <div key={idx} className="gsap-stagger-item glass-card rounded-2xl p-7 flex flex-col justify-between group">
                 <div>
-                  <div className="w-12 h-12 rounded-xl bg-gradient-primary flex items-center justify-center mb-5 shadow-lg shadow-indigo-500/20 group-hover:scale-105 transition-transform">
+                  <div className="w-12 h-12 rounded-xl bg-gradient-primary flex items-center justify-center mb-5 shadow-lg shadow-indigo-500/25 group-hover:scale-110 transition-transform">
                     <Icon className="w-6 h-6 text-white" />
                   </div>
-                  <h3 className="font-heading font-bold text-xl text-white mb-3">{feature.title}</h3>
+                  <h3 className="font-heading font-bold text-xl text-white mb-2.5">{feature.title}</h3>
                   <p className="text-xs text-slate-400 leading-relaxed">{feature.desc}</p>
                 </div>
                 <Link
                   to={feature.path}
-                  className="mt-6 inline-flex items-center gap-2 text-xs font-semibold text-indigo-400 group-hover:text-indigo-300 transition-colors"
+                  className="mt-6 inline-flex items-center gap-2 text-xs font-bold text-indigo-400 group-hover:text-cyan-300 transition-colors"
                 >
                   Explore Feature
-                  <ArrowRight className="w-3.5 h-3.5" />
+                  <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
                 </Link>
               </div>
             );
@@ -334,27 +406,28 @@ export default function LandingPage() {
       </section>
 
       {/* Testimonials */}
-      <section className="py-20 px-4 lg:px-8 bg-slate-950/60 border-t border-white/5">
+      <section className="gsap-section py-20 px-4 lg:px-8 bg-slate-950/60 border-t border-white/5">
         <div className="max-w-7xl mx-auto">
-          <div className="text-center max-w-3xl mx-auto mb-16">
+          <div className="text-center max-w-3xl mx-auto mb-14">
+            <span className="text-[11px] font-bold uppercase tracking-widest text-emerald-400 block mb-2">Outcomes</span>
             <h2 className="font-heading font-extrabold text-3xl sm:text-4xl text-white">
               Loved By <span className="text-gradient">Students Everywhere</span>
             </h2>
-            <p className="mt-4 text-slate-400 text-sm sm:text-base">
+            <p className="mt-3 text-slate-400 text-sm sm:text-base">
               Hear how students landed top product roles using CareerPath AI.
             </p>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {testimonials.map((t, idx) => (
-              <div key={idx} className="glass-card rounded-2xl p-6 border border-white/10 flex flex-col justify-between">
+              <div key={idx} className="gsap-stagger-item glass-card rounded-2xl p-6 flex flex-col justify-between">
                 <div>
                   <div className="flex items-center gap-1 text-amber-400 mb-4">
                     {[...Array(5)].map((_, i) => (
                       <Star key={i} className="w-4 h-4 fill-amber-400" />
                     ))}
                   </div>
-                  <p className="text-xs text-slate-300 leading-relaxed italic">"{t.quote}"</p>
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">"{t.quote}"</p>
                 </div>
                 <div className="flex items-center gap-3 mt-6 pt-4 border-t border-white/10">
                   <img src={t.image} alt={t.name} className="w-10 h-10 rounded-full object-cover border border-indigo-500/40" />
@@ -370,29 +443,29 @@ export default function LandingPage() {
       </section>
 
       {/* FAQ Accordion Section */}
-      <section id="faq" className="py-20 px-4 lg:px-8 max-w-4xl mx-auto">
-        <div className="text-center mb-14">
+      <section id="faq" className="gsap-section py-20 px-4 lg:px-8 max-w-4xl mx-auto">
+        <div className="text-center mb-12">
           <h2 className="font-heading font-extrabold text-3xl sm:text-4xl text-white">
             Frequently Asked <span className="text-gradient">Questions</span>
           </h2>
           <p className="mt-3 text-slate-400 text-sm">Everything you need to know about the CareerPath AI platform.</p>
         </div>
 
-        <div className="space-y-4">
+        <div className="space-y-3.5">
           {faqs.map((faq, idx) => (
             <div
               key={idx}
-              className="glass-card rounded-xl border border-white/10 overflow-hidden transition-all"
+              className="gsap-stagger-item glass-card rounded-2xl overflow-hidden transition-all"
             >
               <button
                 onClick={() => setActiveFaq(activeFaq === idx ? null : idx)}
-                className="w-full px-6 py-4 text-left flex items-center justify-between font-heading font-bold text-sm md:text-base text-white hover:text-indigo-400 transition-colors"
+                className="w-full px-6 py-4 text-left flex items-center justify-between font-heading font-bold text-sm md:text-base text-white hover:text-indigo-300 transition-colors cursor-pointer"
               >
                 <span>{faq.question}</span>
-                {activeFaq === idx ? <ChevronUp className="w-5 h-5 text-indigo-400" /> : <ChevronDown className="w-5 h-5 text-slate-400" />}
+                {activeFaq === idx ? <ChevronUp className="w-5 h-5 text-indigo-400 shrink-0" /> : <ChevronDown className="w-5 h-5 text-slate-400 shrink-0" />}
               </button>
               {activeFaq === idx && (
-                <div className="px-6 pb-5 text-xs md:text-sm text-slate-400 leading-relaxed border-t border-white/5 pt-3">
+                <div className="px-6 pb-5 text-xs md:text-sm text-slate-300 leading-relaxed border-t border-white/5 pt-3">
                   {faq.answer}
                 </div>
               )}
@@ -402,19 +475,19 @@ export default function LandingPage() {
       </section>
 
       {/* Final Call to Action */}
-      <section className="py-20 px-4 lg:px-8 max-w-6xl mx-auto">
-        <div className="glass-panel border border-indigo-500/40 rounded-3xl p-8 md:p-14 text-center relative overflow-hidden bg-gradient-to-r from-indigo-950/60 via-slate-900 to-purple-950/60">
+      <section className="gsap-section py-20 px-4 lg:px-8 max-w-6xl mx-auto">
+        <div className="gsap-stagger-item glass-panel border border-indigo-500/35 rounded-3xl p-8 md:p-14 text-center relative overflow-hidden bg-gradient-to-r from-indigo-950/60 via-slate-900/90 to-purple-950/60 glow-ring">
           <div className="absolute -top-24 -right-24 w-72 h-72 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none" />
-          <h2 className="font-heading font-extrabold text-3xl sm:text-5xl text-white max-w-3xl mx-auto leading-tight">
+          <h2 className="font-heading font-extrabold text-3xl sm:text-5xl text-white max-w-3xl mx-auto leading-tight relative z-10">
             Ready to Accelerate Your <span className="text-gradient">Career Path?</span>
           </h2>
-          <p className="mt-4 text-slate-300 text-sm sm:text-lg max-w-2xl mx-auto">
-            Join thousands of college students making data-driven education decisions and achieving placement success today.
+          <p className="mt-4 text-slate-300 text-sm sm:text-lg max-w-2xl mx-auto relative z-10">
+            Join students making data-driven education decisions and achieving placement success today.
           </p>
-          <div className="mt-8 flex flex-col sm:flex-row justify-center gap-4">
+          <div className="mt-8 flex flex-col sm:flex-row justify-center gap-4 relative z-10">
             <Link
               to="/auth?mode=signup"
-              className="px-8 py-4 rounded-xl bg-gradient-primary hover:bg-gradient-hover text-white font-bold text-base flex items-center justify-center gap-2 shadow-xl shadow-indigo-500/30 transition-all hover:scale-105"
+              className="px-8 py-4 rounded-xl bg-gradient-primary hover:bg-gradient-hover text-white font-bold text-base flex items-center justify-center gap-2 shadow-xl shadow-indigo-500/30 transition-transform hover:scale-105"
             >
               Get Started Free Now
               <ArrowRight className="w-5 h-5" />
